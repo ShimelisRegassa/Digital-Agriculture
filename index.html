@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AgriIntel — Digital Agriculture System</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     AUTH SCREEN
+═══════════════════════════════════════════ -->
+<div id="auth-screen" class="screen active">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <span class="logo-icon">🌱</span>
+      <span class="logo-text">AgroDigital</span>
+    </div>
+    <p class="auth-sub">Digital Agriculture System — Ethiopia</p>
+
+    <div class="auth-tabs">
+      <button class="auth-tab on" onclick="switchTab('login')">Login</button>
+      <button class="auth-tab" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="login-form" class="auth-form on">
+      <div id="login-err" class="err-box"></div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="li-email" placeholder="Miracle@gmail.com"/>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="li-pw" placeholder="••••••••"/>
+      </div>
+      <button class="btn btn-green" onclick="doLogin()">Login →</button>
+      <p class="auth-hint">Admin:Miracle@gmail.com/ @Shime1234</p>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="register-form" class="auth-form">
+      <div id="reg-err" class="err-box"></div>
+      <div id="reg-ok" class="ok-box"></div>
+      <div class="field"><label>Full name</label><input type="text" id="rg-name" placeholder="Shimelis Regassa"/></div>
+      <div class="field"><label>Phone</label><input type="tel" id="rg-phone" placeholder="+251 9xx xxx xxxx"/></div>
+      <div class="field"><label>Email</label><input type="email" id="rg-email" placeholder="miracle6@gmail.com"></div>
+      <div class="field">
+        <label>Password <small>(8+ chars, uppercase, number)</small></label>
+        <input type="password" id="rg-pw" placeholder="••••••••"/>
+      </div>
+      <div class="field"><label>Confirm password</label><input type="password" id="rg-pw2" placeholder="••••••••"/></div>
+      <div class="field"><label>Location / Kebele</label><input type="text" id="rg-loc" placeholder="e.g. Mugher, WestShewa"/></div>
+      <button class="btn btn-green" onclick="doRegister()">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     FARMER DASHBOARD
+═══════════════════════════════════════════ -->
+<div id="app-screen" class="screen">
+  <div class="topbar">
+    <div class="tb-logo">🌱 AgroDigital</div>
+    <div class="tb-nav" id="farmer-nav">
+      <button class="tb-btn on" data-pane="farm">🏡 Farm</button>
+      <button class="tb-btn" data-pane="crop">🌾 Crop Advisor</button>
+      <button class="tb-btn" data-pane="weather">🌦 Weather</button>
+      <button class="tb-btn" data-pane="market">📊 Market</button>
+      <button class="tb-btn" data-pane="sell">🚛 Sell</button>
+      <button class="tb-btn" data-pane="diary">📓 Farm Diary</button>
+      <button class="tb-btn" data-pane="calendar">📅 Calendar</button>
+      <button class="tb-btn" data-pane="alerts">🔔 Alerts</button>
+    </div>
+    <div class="tb-right">
+      <span class="user-chip" id="user-chip">👤</span>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="content" id="farmer-content">
+
+    <!-- FARM PROFILE -->
+    <div class="pane on" id="pane-farm">
+      <div class="card">
+        <div class="card-title">🏡 My Farm Profile</div>
+        <div class="g2">
+          <div>
+            <div class="f"><label>Farm name</label><input type="text" id="fp-name" placeholder="e.g. Green Valley Farm"/></div>
+            <div class="f"><label>Farm size (hectares)</label><input type="number" id="fp-size" placeholder="e.g. 5.0" step="0.1" min="0.1"/></div>
+            <div class="f"><label>Primary crop</label>
+              <select id="fp-crop">
+                <option value="">— select crop —</option>
+                <option>Teff</option><option>Maize</option><option>Wheat</option>
+                <option>Sorghum</option><option>Coffee</option><option>Haricot bean</option>
+                <option>Sesame</option><option>Potato</option><option>Onion</option><option>Tomato</option>
+              </select>
+            </div>
+            <div class="f"><label>Soil type</label>
+              <select id="fp-soil">
+                <option value="">— select soil —</option>
+                <option>Clay (Vertisol / Black soil)</option>
+                <option>Sandy loam</option><option>Loam</option>
+                <option>Silty clay</option><option>Red soil (Nitisol)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <div class="f"><label>Water source</label>
+              <select id="fp-water">
+                <option>Rain-fed</option><option>Irrigation (river)</option>
+                <option>Irrigation (well)</option><option>Mixed</option>
+              </select>
+            </div>
+            <div class="f"><label>Harvest season</label>
+              <select id="fp-season">
+                <option>Meher (Oct–Dec)</option><option>Belg (Apr–Jun)</option><option>Year-round</option>
+              </select>
+            </div>
+            <div class="f"><label>Farm inputs (Ctrl = multi-select)</label>
+              <select id="fp-inputs" multiple>
+                <option>DAP fertilizer</option><option>Urea</option><option>Compost</option>
+                <option>Pesticides</option><option>Improved seeds</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-green" style="max-width:260px" onclick="saveFarm()">💾 Save &amp; Analyze Profile</button>
+        <div id="farm-result" class="rbox"></div>
+      </div>
+      <div id="farm-stats" style="display:none">
+        <div class="g3" id="farm-metrics"></div>
+      </div>
+    </div>
+
+    <!-- CROP ADVISOR -->
+    <div class="pane" id="pane-crop">
+      <div class="card">
+        <div class="card-title">🌾 Crop Advisor — Pick a Crop</div>
+        <div class="f" style="max-width:320px">
+          <label>Select crop for full recommendation</label>
+          <select id="ca-crop" onchange="showCropGuide()">
+            <option value="">— choose a crop —</option>
+            <option>Teff</option><option>Maize</option><option>Wheat</option>
+            <option>Sorghum</option><option>Coffee</option><option>Haricot bean</option>
+            <option>Sesame</option><option>Potato</option><option>Onion</option><option>Tomato</option>
+          </select>
+        </div>
+        <div id="crop-guide" class="rbox"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💧 Soil Health Checker</div>
+        <div class="g2">
+          <div>
+            <div class="f">
+              <label>Soil pH — <strong id="ph-val">6.5</strong></label>
+              <input type="range" id="ph-range" min="4" max="9" step="0.1" value="6.5" oninput="updateSoil()"/>
+              <div class="range-row"><span>Acidic 4</span><span>Alkaline 9</span></div>
+            </div>
+          </div>
+          <div>
+            <div class="f">
+              <label>Organic matter — <strong id="om-val">3%</strong></label>
+              <input type="range" id="om-range" min="0" max="10" step="0.5" value="3" oninput="updateSoil()"/>
+              <div class="range-row"><span>0%</span><span>10%</span></div>
+            </div>
+          </div>
+        </div>
+        <div id="soil-result" class="rbox show">
+          <h4>Soil Assessment</h4>
+          <p>pH 6.5 is ideal for most crops. Organic matter at 3% is adequate — add compost to reach 4–5% for better yield.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🧪 Fertilizer Calculator</div>
+        <div class="g2">
+          <div>
+            <div class="f"><label>Crop</label>
+              <select id="fc-crop">
+                <option>Teff</option><option>Maize</option><option>Wheat</option><option>Sorghum</option>
+                <option>Coffee</option><option>Haricot bean</option><option>Sesame</option>
+                <option>Potato</option><option>Onion</option><option>Tomato</option>
+              </select>
+            </div>
+            <div class="f"><label>Farm area (hectares)</label><input type="number" id="fc-area" placeholder="5.0" step="0.1" min="0.1"/></div>
+          </div>
+          <div>
+            <div class="f"><label>Soil pH level</label>
+              <select id="fc-ph">
+                <option>Below 5.5 (Very acidic)</option><option>5.5–6.0 (Acidic)</option>
+                <option selected>6.0–7.0 (Ideal)</option><option>7.0–7.5 (Slightly alkaline)</option>
+                <option>Above 7.5 (Alkaline)</option>
+              </select>
+            </div>
+            <div class="f"><label>Season</label>
+              <select id="fc-season"><option>Meher</option><option>Belg</option></select>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-green" style="max-width:240px" onclick="calcFertilizer()">🧮 Calculate Fertilizer Needs</button>
+        <div id="fert-result" class="rbox"></div>
+      </div>
+    </div>
+
+    <!-- WEATHER -->
+    <div class="pane" id="pane-weather">
+      <div class="card">
+        <div class="card-title">🌦 7-Day Forecast — Adama Region</div>
+        <div class="wx-row" id="wx-cards"></div>
+        <div class="tip">📌 <strong>Planting tip:</strong> Optimal planting window opens when 3+ consecutive days show &gt;15mm rain. Days 4–5 this week look ideal.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🌡 Seasonal Climate Outlook</div>
+        <div class="g3">
+          <div class="mc"><div class="mc-lbl">Avg Temperature</div><div class="mc-val">23°C</div><div class="mc-sub">Jun–Aug Kiremt</div></div>
+          <div class="mc"><div class="mc-lbl">Expected Rainfall</div><div class="mc-val">420mm</div><div class="mc-sub">Meher season</div></div>
+          <div class="mc"><div class="mc-lbl">Humidity</div><div class="mc-val">68%</div><div class="mc-sub">Current avg</div></div>
+          <div class="mc"><div class="mc-lbl">Dry Days Ahead</div><div class="mc-val">3</div><div class="mc-sub">Good for harvest</div></div>
+        </div>
+        <div class="alert alert-warn" style="margin-top:10px">⚠️ <strong>Drought risk:</strong> Moderate drought expected late August. Consider drought-tolerant teff or sorghum varieties.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🌧 Rainfall Planting Guide</div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Crop</th><th>Min Rainfall</th><th>Ideal Rainfall</th><th>Critical Period</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Teff</td><td>400mm</td><td>450–550mm</td><td>Germination</td><td><span class="badge badge-green">Plant Now</span></td></tr>
+              <tr><td>Maize</td><td>500mm</td><td>600–900mm</td><td>Tasseling</td><td><span class="badge badge-green">Plant Now</span></td></tr>
+              <tr><td>Wheat</td><td>380mm</td><td>450–650mm</td><td>Grain fill</td><td><span class="badge badge-amber">Wait 2 weeks</span></td></tr>
+              <tr><td>Sorghum</td><td>300mm</td><td>500–700mm</td><td>Booting</td><td><span class="badge badge-green">Plant Now</span></td></tr>
+              <tr><td>Potato</td><td>400mm</td><td>500–700mm</td><td>Tuber init.</td><td><span class="badge badge-amber">Irrigate first</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MARKET -->
+    <div class="pane" id="pane-market">
+      <div class="card">
+        <div class="card-title">📊 Live Market Prices — ETB per quintal (100 kg)</div>
+        <p class="tbl-note">Updated: June 2026 · Source: ECX &amp; local market data</p>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Crop</th><th>Local (ETB/qt)</th><th>Addis Ababa</th><th>Export</th><th>Change</th><th>Trend</th></tr></thead>
+            <tbody id="mkt-body"></tbody>
+          </table>
+        </div>
+        <div class="tip">💡 Prices typically rise 15–25% in December–January. Consider storing if possible.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🧮 Revenue &amp; Profit Estimator</div>
+        <div class="g2">
+          <div>
+            <div class="f"><label>Crop</label>
+              <select id="rv-crop">
+                <option>Teff</option><option>Maize</option><option>Wheat</option><option>Sorghum</option>
+                <option>Coffee</option><option>Haricot bean</option><option>Sesame</option>
+                <option>Potato</option><option>Onion</option><option>Tomato</option>
+              </select>
+            </div>
+            <div class="f"><label>Quantity to sell (quintals)</label><input type="number" id="rv-qty" placeholder="e.g. 30" min="1"/></div>
+            <div class="f"><label>Selling channel</label>
+              <select id="rv-ch">
+                <option>Local market</option><option>Cooperative</option>
+                <option>Direct to Addis</option><option>Export broker</option>
+              </select>
+            </div>
+            <div class="f"><label>Total production cost (ETB)</label><input type="number" id="rv-cost" placeholder="e.g. 15000"/></div>
+          </div>
+          <div style="display:flex;align-items:flex-start;padding-top:22px">
+            <div style="width:100%">
+              <button class="btn btn-green" style="width:100%;margin-bottom:10px" onclick="calcRevenue()">📈 Calculate Revenue &amp; Profit</button>
+              <div id="rv-result" class="rbox"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📉 Price History (Last 6 Months)</div>
+        <div class="f" style="max-width:240px">
+          <label>Select crop to view history</label>
+          <select id="ph-crop" onchange="showPriceHistory()">
+            <option value="">— select —</option>
+            <option>Teff</option><option>Maize</option><option>Wheat</option><option>Coffee</option>
+          </select>
+        </div>
+        <div id="ph-result" class="rbox"></div>
+      </div>
+    </div>
+
+    <!-- SELL & TRANSPORT -->
+    <div class="pane" id="pane-sell">
+      <div class="card">
+        <div class="card-title">🚛 How to Sell Your Harvest</div>
+        <div class="steps">
+          <div class="step"><div class="step-n">1</div><div><strong>Join a cooperative</strong> — Contact your local farmers' cooperative (e.g. Adama Farmers' Union). Registration fee ~200–500 ETB.</div></div>
+          <div class="step"><div class="step-n">2</div><div><strong>Grade your produce</strong> — Clean, dry, and sort. Grade 1 fetches 20–30% more.</div></div>
+          <div class="step"><div class="step-n">3</div><div><strong>Register at ECX</strong> — Ethiopia Commodity Exchange offers transparent pricing. Nearest center: Adama ECX warehouse.</div></div>
+          <div class="step"><div class="step-n">4</div><div><strong>Arrange transport</strong> — Use the form below. Average cost: 15–25 ETB/km/ton.</div></div>
+          <div class="step"><div class="step-n">5</div><div><strong>Receive payment securely</strong> — Use CBE Birr, Telebirr, or M-PESA.</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📦 Submit Transport Request</div>
+        <div class="g2">
+          <div>
+            <div class="f"><label>Pickup location</label><input type="text" id="tr-from" placeholder="Your farm / kebele name"/></div>
+            <div class="f"><label>Destination market</label>
+              <select id="tr-to">
+                <option>Adama market</option><option>Modjo market</option>
+                <option>Addis Ababa Merkato</option><option>Meki market</option><option>Ziway market</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <div class="f"><label>Crop &amp; quantity</label><input type="text" id="tr-cargo" placeholder="e.g. 30 qt Teff, 10 qt Maize"/></div>
+            <div class="f"><label>Preferred pickup date</label><input type="date" id="tr-date"/></div>
+            <div class="f"><label>Contact phone</label><input type="tel" id="tr-phone" placeholder="+251 9xx xxx xxxx"/></div>
+          </div>
+        </div>
+        <button class="btn btn-green" style="max-width:260px" onclick="submitTransport()">📤 Submit Transport Request</button>
+        <div id="tr-result" class="rbox"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🏪 Verified Buyer Contacts</div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Buyer</th><th>Type</th><th>Crops</th><th>Location</th><th>Contact</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Adama Grain Traders PLC</strong></td><td><span class="badge badge-green">Wholesaler</span>
+              </td><td>Teff, Wheat, Maize</td><td>Adama town</td><td>+251 22 110 xxxx</td></tr>
+              <tr><td><strong>Oromia Cooperative Union</strong></td><td><span class="badge badge-blue">Cooperative</span></td><td>All grains</td><td>Adama</td><td>+251 22 112 xxxx</td></tr>
+              <tr><td><strong>ECX Adama Warehouse</strong></td><td><span class="badge badge-amber">Exchange</span></td><td>All crops</td><td>Adama</td><td>+251 11 667 xxxx</td></tr>
+              <tr><td><strong>Faffa Food S.C.</strong></td><td><span class="badge badge-green">Processor</span></td><td>Maize, Sorghum</td><td>Addis Ababa</td><td>+251 11 463 xxxx</td></tr>
+              <tr><td><strong>Yirgacheffe Coffee Union</strong></td><td><span class="badge badge-blue">Exporter</span></td><td>Coffee</td><td>Addis Ababa</td><td>+251 11 557 xxxx</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">💰 Post-Harvest Storage Tips</div>
+        <div class="g2">
+          <div class="alert alert-ok">✅ <strong>Hermetic bags</strong> — Use PICS or GrainPro bags. Prevents insect damage for up to 12 months.</div>
+          <div class="alert alert-ok">✅ <strong>Proper drying</strong> — Dry grain to &lt;13% moisture before storage.</div>
+          <div class="alert alert-warn">⚠️ <strong>Avoid mixing</strong> — Never store different crops in the same bag. Label everything.</div>
+          <div class="alert alert-warn">⚠️ <strong>Pest monitoring</strong> — Check stored grain every 2 weeks. Fumigate if needed.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FARM DIARY -->
+    <div class="pane" id="pane-diary">
+      <div class="card">
+        <div class="card-title">📓 Farm Activity Diary</div>
+        <div class="g2">
+          <div>
+            <div class="f"><label>Date</label><input type="date" id="di-date"/></div>
+            <div class="f"><label>Activity type</label>
+              <select id="di-type">
+                <option>Planting</option><option>Irrigation</option><option>Fertilizer application</option>
+                <option>Pesticide spray</option><option>Weeding</option><option>Harvesting</option>
+                <option>Soil preparation</option><option>Market visit</option><option>Other</option>
+              </select>
+            </div>
+            <div class="f"><label>Crop involved</label>
+              <select id="di-crop">
+                <option value="">— select —</option>
+                <option>Teff</option><option>Maize</option><option>Wheat</option>
+                <option>Sorghum</option><option>Coffee</option><option>Haricot bean</option><option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <div class="f"><label>Notes / observations</label>
+              <textarea id="di-notes" rows="4" placeholder="Describe what you did, observed, any problems..."></textarea>
+            </div>
+            <div class="f"><label>Cost incurred (ETB)</label><input type="number" id="di-cost" placeholder="e.g. 500"/></div>
+          </div>
+        </div>
+        <button class="btn btn-green" style="max-width:200px" onclick="addDiaryEntry()">➕ Add Entry</button>
+        <div id="di-ok" class="ok-box" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📋 Diary Entries</div>
+        <div id="diary-list" class="diary-list">
+          <p class="empty-msg">No entries yet. Add your first farm activity above.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div class="pane" id="pane-calendar">
+      <div class="card">
+        <div class="card-title">📅 Farming Calendar — <span id="cal-month-label"></span></div>
+        <div style="display:flex;gap:10px;margin-bottom:10px">
+          <button class="btn btn-outline btn-sm" onclick="changeMonth(-1)">← Prev</button>
+          <button class="btn btn-outline btn-sm" onclick="changeMonth(1)">Next →</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📌 Add Farming Event</div>
+        <div class="g2">
+          <div>
+            <div class="f"><label>Date</label><input type="date" id="ev-date"/></div>
+            <div class="f"><label>Event title</label><input type="text" id="ev-title" placeholder="e.g. Apply DAP to wheat field"/></div>
+          </div>
+          <div>
+            <div class="f"><label>Category</label>
+              <select id="ev-cat">
+                <option>🌱 Planting</option><option>💧 Irrigation</option><option>🧪 Fertilizing</option>
+                <option>🐛 Pest control</option><option>🌾 Harvesting</option>
+                <option>📦 Market/Sell</option><option>Other</option>
+              </select>
+            </div>
+            <div class="f"><label>Notes</label><input type="text" id="ev-notes" placeholder="Optional notes"/></div>
+          </div>
+        </div>
+        <button class="btn btn-green" style="max-width:200px" onclick="addEvent()">📌 Add Event</button>
+        <div id="ev-ok" class="ok-box" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📋 Upcoming Events</div>
+        <div id="event-list"><p class="empty-msg">No events scheduled. Add events using the form above.</p></div>
+      </div>
+    </div>
+
+    <!-- ALERTS -->
+    <div class="pane" id="pane-alerts">
+      <div class="card">
+        <div class="card-title">🔔 Active Alerts &amp; Advisories</div>
+        <div class="alert alert-warn">⚠️ <strong>Pest risk — Fall Armyworm:</strong> Active infestations reported in Rift Valley zone. Inspect maize fields within 48 hours.</div>
+        <div class="alert alert-warn">🌧 <strong>Heavy rain forecast:</strong> 18–22mm expected Thu–Fri. Do NOT apply fertilizer 24 hours before heavy rain.</div>
+        <div class="alert alert-ok">📈 <strong>Market opportunity:</strong> Teff prices up 8% this week at Addis Ababa Merkato. Good time to sell stored grain.</div>
+        <div class="alert alert-ok">🏷 <strong>Subsidy available:</strong> DAP fertilizer subsidy extended through July 30, 2026. Apply at your woreda agriculture office.</div>
+        <div class="alert alert-info">💡 <strong>New variety:</strong> Improved Kakaba wheat seed with 15% higher yield now available at Adama Seed Enterprise.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">📱 Register for SMS &amp; Call Alerts</div>
+        <div class="g2">
+          <div>
+            <div class="f"><label>Phone number</label><input type="tel" id="sm-phone" placeholder="+251 9xx xxx xxxx"/></div>
+            <div class="f"><label>Preferred language</label>
+              <select id="sm-lang"><option>Amharic</option><option>Afaan Oromoo</option><option>English</option></select>
+            </div>
+          </div>
+          <div>
+            <div class="f"><label>Alert topics (Ctrl = multi-select)</label>
+              <select id="sm-topics" multiple>
+                <option selected>Weather warnings</option><option selected>Market prices</option>
+                <option>Pest alerts</option><option>Fertilizer subsidies</option><option>New seed varieties</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-green" style="max-width:220px" onclick="registerSMS()">📲 Register for Alerts</button>
+        <div id="sm-result" class="rbox"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📞 Key Support Contacts</div>
+        <div class="g2">
+          <div class="mc"><div class="mc-lbl">Woreda Agriculture Office</div><div class="mc-val contact-val">+251 22 110 0000</div></div>
+          <div class="mc"><div class="mc-lbl">ECX Trading Hotline</div><div class="mc-val contact-val">+251 11 667 4000</div></div>
+          <div class="mc"><div class="mc-lbl">Pesticide Emergency</div><div class="mc-val contact-val">8028 (Toll-free)</div></div>
+          <div class="mc"><div class="mc-lbl">Weather SMS Service</div><div class="mc-val contact-val">Text WEATHER → 8788</div></div>
+          <div class="mc"><div class="mc-lbl">Seed Enterprise Adama</div><div class="mc-val contact-val">+251 22 113 0000</div></div>
+          <div class="mc"><div class="mc-lbl">Telebirr Helpline</div><div class="mc-val contact-val">700 (Free)</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+  <div class="footer">© 2026 AgriIntel — Digital Agriculture System, Ethiopia</div>
+</div><!-- /app-screen -->
+
+<!-- ═══════════════════════════════════════════
+     ADMIN DASHBOARD
+═══════════════════════════════════════════ -->
+<div id="admin-screen" class="screen">
+  <div class="topbar admin-bar">
+    <div class="tb-logo">🌱 AgroDigital<span class="admin-badge">ADMIN</span></div>
+    <div class="tb-nav" id="admin-nav">
+      <button class="tb-btn on" data-pane="aoverview">📊 Overview</button>
+      <button class="tb-btn" data-pane="afarmers">👨‍🌾 Farmers</button>
+      <button class="tb-btn" data-pane="atransports">🚛 Transports</button>
+      <button class="tb-btn" data-pane="asms">📱 SMS Regs</button>
+    </div>
+    <div class="tb-right">
+      <span class="user-chip">🔐 Administrator</span>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="pane on" id="pane-aoverview">
+      <div class="stat-strip" id="admin-stats"></div>
+      <div class="card">
+        <div class="card-title">📋 Recent Farmer Registrations</div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Name</th><th>Email</th><th>Location</th><th>Crop</th><th>Farm Size</th><th>Registered</th></tr></thead>
+            <tbody id="ov-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-afarmers">
+      <div class="card">
+        <div class="card-title">👨‍🌾 All Registered Farmers</div>
+        <div class="search-bar">
+          <input type="text" id="fa-search" placeholder="🔍 Search by name, email, location or crop..." oninput="renderFarmers()"/>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Location</th><th>Farm Name</th><th>Crop</th><th>Size</th><th>Soil</th><th>Water</th><th>Registered</th></tr></thead>
+            <tbody id="fa-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-atransports">
+      <div class="card">
+        <div class="card-title">🚛 All Transport Requests</div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>#</th><th>Farmer</th><th>From</th><th>To</th><th>Cargo</th><th>Date</th><th>Phone</th><th>Submitted</th></tr></thead>
+            <tbody id="tr-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-asms">
+      <div class="card">
+        <div class="card-title">📱 SMS Alert Registrations</div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>#</th><th>Farmer</th><th>Phone</th><th>Language</th><th>Registered</th></tr></thead>
+            <tbody id="sm-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">© 2026 AgroDigital.All rights reserved!</div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
