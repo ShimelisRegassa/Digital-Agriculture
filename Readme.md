@@ -128,7 +128,7 @@ The admin account (`shimelisregassa6gmail.com) has access to a separate dashboar
 
 ## 🗂 Project Structure
 
-agriintel/
+AgroDigital/
 ├── index.html      # All screens and HTML structure
 ├── style.css       # All styling and responsive layout
 ├── app.js          # All logic — auth, tabs, features, admin
@@ -144,7 +144,7 @@ agriintel/
 3. Open `index.html` in any modern browser (Chrome, Firefox, Edge)
 
 
-agriintel/
+AgroDigital/
   ├── index.html   ← open this file
   ├── style.css
   └── app.js
